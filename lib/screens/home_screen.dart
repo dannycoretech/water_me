@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:water_me/widgets/schedule_section_card.dart';
 
 import '../models/plant.dart';
 import '../services/plant_storage.dart';
+import '../theme/app_theme.dart';
 import '../widgets/plant_card.dart';
 import 'add_edit_screen.dart';
 import 'detail_screen.dart';
@@ -107,40 +109,62 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  List<Widget> _buildListTab() {
-    if (_plants.isEmpty) {
-      return [
-        const Expanded(
-          child: Center(
-            child: Padding(
-              padding: EdgeInsets.all(32),
-              child: Text(
-                'No plants yet.\nTap + to add your first plant.',
-                textAlign: TextAlign.center,
+  Widget _emptyState() {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+          decoration: AppTheme.cardDecoration(radius: 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                Icons.local_florist,
+                size: 56,
+                color: AppColors.green.withValues(alpha: .7),
               ),
-            ),
+              const SizedBox(height: 16),
+              const Text(
+                'No plants yet',
+                style: TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+              const SizedBox(height: 6),
+              const Text(
+                'Tap + to add your first plant.',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: AppColors.textSecondary),
+              ),
+            ],
           ),
         ),
-      ];
-    }
-    return [
-      Expanded(
-        child: ListView.builder(
-          itemCount: _plants.length,
-          itemBuilder: (_, i) {
-            final p = _plants[i];
-            return PlantCard(
-              plant: p,
-              onTap: () => _openDetail(p),
-              onWater: () => _waterNow(p),
-            );
-          },
-        ),
       ),
-    ];
+    );
+  }
+
+  Widget _buildListTab() {
+    if (_plants.isEmpty) return _emptyState();
+    return ListView.builder(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      itemCount: _plants.length,
+      itemBuilder: (_, i) {
+        final p = _plants[i];
+        return PlantCard(
+          plant: p,
+          onTap: () => _openDetail(p),
+          onWater: () => _waterNow(p),
+        );
+      },
+    );
   }
 
   Widget _buildScheduleTab() {
+    if (_plants.isEmpty) return _emptyState();
+
     final overdue = _plants.where((p) => p.daysUntilNextWater < 0).toList();
     final today = _plants.where((p) => p.daysUntilNextWater == 0).toList();
     final thisWeek = _plants
@@ -148,46 +172,47 @@ class _HomeScreenState extends State<HomeScreen> {
         .toList();
     final later = _plants.where((p) => p.daysUntilNextWater > 7).toList();
 
-    if (_plants.isEmpty) {
-      return const Center(child: Text('Nothing scheduled yet.'));
-    }
-
     return ListView(
+      padding: const EdgeInsets.symmetric(vertical: 10),
       children: [
-        _scheduleSection('Overdue', overdue, Colors.red),
-        _scheduleSection('Due today', today, Colors.amber),
-        _scheduleSection('Next 7 days', thisWeek, Colors.green),
-        _scheduleSection('Later', later, Colors.blueGrey),
+        ScheduleSectionCard(
+          title: 'Overdue',
+          accent: AppColors.red,
+          icon: Icons.error_outline,
+          plants: overdue,
+          initiallyExpanded: true,
+          onWater: _waterNow,
+          onTapPlant: _openDetail,
+        ),
+        ScheduleSectionCard(
+          title: 'Due today',
+          accent: AppColors.amber,
+          icon: Icons.today,
+          plants: today,
+          initiallyExpanded: true,
+          onWater: _waterNow,
+          onTapPlant: _openDetail,
+        ),
+        ScheduleSectionCard(
+          title: 'Next 7 days',
+          accent: AppColors.green,
+          icon: Icons.event,
+          plants: thisWeek,
+          initiallyExpanded: true,
+          onWater: _waterNow,
+          onTapPlant: _openDetail,
+        ),
+        ScheduleSectionCard(
+          title: 'Later',
+          accent: Colors.blueGrey,
+          icon: Icons.schedule,
+          plants: later,
+          initiallyExpanded: false,
+          onWater: _waterNow,
+          onTapPlant: _openDetail,
+        ),
       ],
     );
-  }
-
-  Widget _scheduleSection(String title, List<Plant> items, Color color) {
-    return ExpansionTile(
-      initiallyExpanded: title == 'Overdue' || title == 'Due today',
-      title: Text('$title (${items.length})'),
-      leading: Icon(Icons.circle, color: color, size: 14),
-      children: items.isEmpty
-          ? [const ListTile(title: Text('None'))]
-          : items.map((p) {
-              return ListTile(
-                title: Text(p.name),
-                subtitle: Text('Due: ${_dueLabel(p)}'),
-                trailing: IconButton(
-                  icon: const Icon(Icons.water_drop_outlined),
-                  onPressed: () => _waterNow(p),
-                ),
-                onTap: () => _openDetail(p),
-              );
-            }).toList(),
-    );
-  }
-
-  String _dueLabel(Plant p) {
-    final d = p.daysUntilNextWater;
-    if (d < 0) return '${-d} day(s) overdue';
-    if (d == 0) return 'today';
-    return 'in $d day(s)';
   }
 
   @override
@@ -206,30 +231,38 @@ class _HomeScreenState extends State<HomeScreen> {
             onPressed: _openSettings,
           ),
         ],
+        actionsPadding: EdgeInsets.only(right: 14),
       ),
-      body: _tabIndex == 0
-          ? Column(children: _buildListTab())
-          : _buildScheduleTab(),
+      body: _tabIndex == 0 ? _buildListTab() : _buildScheduleTab(),
       floatingActionButton: _tabIndex == 0
-          ? FloatingActionButton(
+          ? FloatingActionButton.extended(
               onPressed: _openAdd,
-              tooltip: 'Add plant',
-              child: const Icon(Icons.add),
+              icon: const Icon(Icons.add),
+              label: const Text('Add plant'),
             )
           : null,
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _tabIndex,
-        onTap: (i) => setState(() => _tabIndex = i),
-        items: const [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.local_florist),
-            label: 'Plants',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.calendar_today),
-            label: 'Schedule',
-          ),
-        ],
+      bottomNavigationBar: ClipRRect(
+        borderRadius: BorderRadiusGeometry.only(
+          topLeft: .circular(16),
+          topRight: .circular(16),
+        ),
+        child: BottomNavigationBar(
+          unselectedItemColor: Colors.white,
+          selectedItemColor: Colors.white,
+          showUnselectedLabels: false,
+          currentIndex: _tabIndex,
+          onTap: (i) => setState(() => _tabIndex = i),
+          items: const [
+            BottomNavigationBarItem(
+              icon: Icon(Icons.local_florist),
+              label: 'Plants',
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.calendar_today),
+              label: 'Schedule',
+            ),
+          ],
+        ),
       ),
     );
   }
