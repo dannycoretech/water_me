@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 
 class AppColors {
-  static const Color pageBg = Color(0xFFF1F8E9);
-  static const Color appBar = Color(0xFF54C75A);
-  static const Color appBarDark = Color(0xFF54C75A);
-  static const Color card = Colors.white;
-  static const Color cardShadow = Color(0x1A1B5E20);
-  static const Color cardBorder = Color(0x14000000);
   static const Color green = Color(0xFF43A047);
   static const Color amber = Color(0xFFF9A825);
   static const Color red = Color(0xFFE53935);
+  static const Color pageBg = Color(0xFFF1F8E9);
+  static const Color appBar = green;
+  static const Color bottomNav = green;
+  static const Color card = Colors.white;
+  static const Color cardShadow = Color(0x1A1B5E20);
+  static const Color cardBorder = Color(0x14000000);
   static const Color textPrimary = Color(0xFF1B2A1B);
   static const Color textSecondary = Color(0xFF5B6B5B);
 }
@@ -40,7 +40,7 @@ class AppTheme {
         iconTheme: IconThemeData(color: Colors.white),
       ),
       bottomNavigationBarTheme: const BottomNavigationBarThemeData(
-        backgroundColor: AppColors.appBarDark,
+        backgroundColor: AppColors.bottomNav,
         selectedItemColor: Colors.white,
         unselectedItemColor: Color(0xFFA5C6A5),
         selectedLabelStyle: TextStyle(fontWeight: FontWeight.w600),
