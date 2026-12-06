@@ -1,6 +1,6 @@
 name: water_me
-description: "A new Flutter project."
-publish_to: 'none'
+description: "A plant care reminder app."
+publish_to: "none"
 version: 0.1.0+1
 
 environment:
@@ -9,6 +9,8 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  shared_preferences: ^2.2.2
+  cupertino_icons: ^1.0.6
 
 dev_dependencies:
   flutter_test:
