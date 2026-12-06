@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'screens/home_screen.dart';
+import 'theme/app_theme.dart';
 
 void main() {
   runApp(const WaterMeApp());
@@ -13,13 +14,7 @@ class WaterMeApp extends StatelessWidget {
     return MaterialApp(
       title: 'Water Me',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: Colors.green,
-          brightness: Brightness.light,
-        ),
-        useMaterial3: true,
-      ),
+      theme: AppTheme.build(),
       home: const HomeScreen(),
     );
   }
