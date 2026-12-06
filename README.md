@@ -9,7 +9,7 @@ Generic to-do apps don't understand that a cactus and a fern have different sche
 ## Supported test environment
 
 - Flutter SDK: `^3.11.0`
-- Dart: `3.11.0`
+- Dart: `3.148.0`
 - Tested on:
   - `Chrome`
   - `Android emulator`
