@@ -21,6 +21,9 @@ class _HomeScreenState extends State<HomeScreen> {
   bool _loading = true;
   int _tabIndex = 0;
 
+  /// Breakpoint at which we show header navigation instead of bottom nav.
+  static const double _wideBreakpoint = 700;
+
   @override
   void initState() {
     super.initState();
@@ -215,16 +218,63 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  /// Header navigation for wide screens (web / desktop / tablet).
+  Widget _wideNavigation() {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _navButton(
+          icon: Icons.local_florist,
+          label: 'Plants',
+          selected: _tabIndex == 0,
+          onTap: () => setState(() => _tabIndex = 0),
+        ),
+        _navButton(
+          icon: Icons.calendar_today,
+          label: 'Schedule',
+          selected: _tabIndex == 1,
+          onTap: () => setState(() => _tabIndex = 1),
+        ),
+      ],
+    );
+  }
+
+  Widget _navButton({
+    required IconData icon,
+    required String label,
+    required bool selected,
+    required VoidCallback onTap,
+  }) {
+    return TextButton.icon(
+      onPressed: onTap,
+      icon: Icon(icon, size: 18),
+      label: Text(label),
+      style: TextButton.styleFrom(
+        foregroundColor: selected
+            ? Colors.white
+            : Colors.white.withValues(alpha: 0.72),
+        backgroundColor: selected
+            ? Colors.white.withValues(alpha: 0.16)
+            : Colors.transparent,
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_loading) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
+    final isWide = MediaQuery.of(context).size.width >= _wideBreakpoint;
+
     return Scaffold(
       appBar: AppBar(
         title: Text(_tabIndex == 0 ? 'Water Me' : 'Schedule'),
         actions: [
+          if (isWide) ...[_wideNavigation(), const SizedBox(width: 8)],
           IconButton(
             icon: const Icon(Icons.settings),
             tooltip: 'Settings',
@@ -241,29 +291,31 @@ class _HomeScreenState extends State<HomeScreen> {
               label: const Text('Add plant'),
             )
           : null,
-      bottomNavigationBar: ClipRRect(
-        borderRadius: BorderRadiusGeometry.only(
-          topLeft: .circular(16),
-          topRight: .circular(16),
-        ),
-        child: BottomNavigationBar(
-          unselectedItemColor: Colors.white,
-          selectedItemColor: Colors.white,
-          showUnselectedLabels: false,
-          currentIndex: _tabIndex,
-          onTap: (i) => setState(() => _tabIndex = i),
-          items: const [
-            BottomNavigationBarItem(
-              icon: Icon(Icons.local_florist),
-              label: 'Plants',
+      bottomNavigationBar: isWide
+          ? null
+          : ClipRRect(
+              borderRadius: BorderRadiusGeometry.only(
+                topLeft: .circular(16),
+                topRight: .circular(16),
+              ),
+              child: BottomNavigationBar(
+                unselectedItemColor: Colors.white,
+                selectedItemColor: Colors.white,
+                showUnselectedLabels: false,
+                currentIndex: _tabIndex,
+                onTap: (i) => setState(() => _tabIndex = i),
+                items: const [
+                  BottomNavigationBarItem(
+                    icon: Icon(Icons.local_florist),
+                    label: 'Plants',
+                  ),
+                  BottomNavigationBarItem(
+                    icon: Icon(Icons.calendar_today),
+                    label: 'Schedule',
+                  ),
+                ],
+              ),
             ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.calendar_today),
-              label: 'Schedule',
-            ),
-          ],
-        ),
-      ),
     );
   }
 }
