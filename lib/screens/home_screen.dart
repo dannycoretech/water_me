@@ -284,13 +284,11 @@ class _HomeScreenState extends State<HomeScreen> {
         actionsPadding: EdgeInsets.only(right: 14),
       ),
       body: _tabIndex == 0 ? _buildListTab() : _buildScheduleTab(),
-      floatingActionButton: _tabIndex == 0
-          ? FloatingActionButton.extended(
-              onPressed: _openAdd,
-              icon: const Icon(Icons.add),
-              label: const Text('Add plant'),
-            )
-          : null,
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: _openAdd,
+        icon: const Icon(Icons.add),
+        label: const Text('Add plant'),
+      ),
       bottomNavigationBar: isWide
           ? null
           : ClipRRect(
